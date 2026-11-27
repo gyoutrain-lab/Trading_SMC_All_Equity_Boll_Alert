@@ -198,6 +198,7 @@ body.fsOn{overflow:hidden}
   header h1{font-size:15px}
   header #px{order:20}
 }
+.lvdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#26a69a;margin-right:4px;animation:lvp 1s infinite}@keyframes lvp{50%{opacity:.25}}
 </style>
 </head>
 <body>
@@ -257,7 +258,7 @@ body.fsOn{overflow:hidden}
   <div class="card"><h3>Trade Signal</h3><div id="sigCard"></div></div>
   <div class="card" data-tab="sig"><h3>Candle movement · TF profile</h3><div id="mvc"></div></div>
   <div class="card" data-tab="sig"><h3>CRT · Candle Range Theory (synced with SMC)</h3><div id="crtc"></div></div>
-  <div class="card" data-tab="sig"><h3>Bollinger × SMC × CRT · pembacaan terpadu per timeframe</h3><div id="bbc"></div><div class="row" style="margin-top:8px"><button id="bbBt">Backtest BB (TF aktif)</button><span style="color:var(--mut)">payout binary %</span><input id="bbPay" type="number" value="85" min="50" max="100" style="width:64px"></div><div id="bbOut" style="overflow-x:auto"></div><div class="row" style="margin-top:8px"><button id="bbMtfBtn">Analisis semua TF (1m–1d ≈6 kredit)</button><label class="chk"><input type="checkbox" id="bbTick"> + tick 1s/5s/15s/30s (gratis, Binance: XAU, XAG, XPT, BTC, ETH)</label></div><div id="bbm" style="overflow-x:auto;margin-top:6px"></div></div>
+  <div class="card" data-tab="sig"><h3>Bollinger × SMC × CRT · pembacaan terpadu per timeframe</h3><div id="bbc"></div><div class="row" style="margin-top:8px"><button id="bbBt">Backtest BB (TF aktif)</button><span style="color:var(--mut)">payout binary %</span><input id="bbPay" type="number" value="85" min="50" max="100" style="width:64px"></div><div id="bbOut" style="overflow-x:auto"></div><div class="row" style="margin-top:8px"><label class="chk"><input type="checkbox" id="bbLive" checked> LIVE otomatis</label><label class="chk">baris scan teratas ikut live: <input id="bbWatch" type="number" min="0" max="8" value="3" style="width:52px"> (≈6 kredit per simbol; tick gratis untuk XAU/XAG/XPT/BTC/ETH)</label><button id="bbMtfBtn">Muat ulang riwayat</button></div><div id="bbm" style="overflow-x:auto;margin-top:6px"></div></div>
   <div class="card"><h3>SMC Verification · anti-fake</h3><div id="chkCard"></div></div>
   <div class="card"><h3>Signal Journey · from first confluence to entry, SL and TP</h3>
     <div id="jrOut"></div>
@@ -1463,10 +1464,10 @@ function atrCell(r){
 function renderScan(){
   const rank=r=>r.err?-1:rankParts(r.sg).total;
   const rows=[...S.scan].sort((a,b)=>rank(b)-rank(a));
-  let h='<thead><tr><th>Symbol</th><th>Trend/HTF</th><th>ATR/HTF</th><th>ATR check</th><th>Signal</th><th>AMD</th><th>Score</th><th>Gates</th><th>Entry</th><th>SL</th><th>TP1</th><th>Risk · pips, $</th><th>Reward · pips, $</th><th>R:R</th><th>Dist</th><th>Rank</th><th>Micro · 0.01 lot</th><th>BB · SMC · CRT (TF scan)</th><th>Angka plan · 0.01 lot</th></tr></thead><tbody>';
+  let h='<thead><tr><th>Symbol</th><th>Trend/HTF</th><th>ATR/HTF</th><th>ATR check</th><th>Signal</th><th>AMD</th><th>Score</th><th>Gates</th><th>Entry</th><th>SL</th><th>TP1</th><th>Risk · pips, $</th><th>Reward · pips, $</th><th>R:R</th><th>Dist</th><th>Rank</th><th>Micro · 0.01 lot</th><th>BB · SMC · CRT (TF scan)</th><th>Angka plan · 0.01 lot</th><th>Konfluensi TF (scalp · swing)</th></tr></thead><tbody>';
   const tn=t=>t>0?'<span class="up">▲</span>':t<0?'<span class="dn">▼</span>':'–';
   rows.forEach(r=>{
-    if(r.err){h+=`<tr data-s="${esc(r.sym)}"><td>${esc(r.sym)}</td><td colspan="18" class="warn" style="text-align:left">${esc(r.err)}</td></tr>`;return}
+    if(r.err){h+=`<tr data-s="${esc(r.sym)}"><td>${esc(r.sym)}</td><td colspan="19" class="warn" style="text-align:left">${esc(r.err)}</td></tr>`;return}
     try{r._mr=microReco(r)}catch(e){r._mr={v:'N/A',cls:'',txt:'n/a',tip:String(e.message)}}
     const bbc=bbCells(r),ac=atrCell(r),ar=atrRead(r),pr=pipCells(r),s=r.sg,c=s.entry==null?'':(s.dir>0?'up':'dn'),gt=s.chk?s.chk.filter(x=>x.ok).length+'/'+s.chk.length:'–';
     h+=`<tr data-s="${esc(r.sym)}"><td><b>${esc(r.sym)}</b></td><td>${tn(r.A.trend)} / ${r.h==null?'–':tn(r.h)}</td><td title="${esc(ac.tip)}">${ac.txt}</td><td class="${ar.cls}" title="${esc(ar.tip)}" style="text-align:left;white-space:normal;min-width:170px">${esc(ar.txt)}</td><td class="${c}">${s.entry==null?(s.watch?'<span class="warn">Watch · needs '+esc(s.failed)+'</span>':'No trade'):(s.dir>0?'LONG':'SHORT')+(s.inZone?(s.react?' · CONFIRMED':' · ACTIVE'):' · pending')}</td><td>${r.am.ph}</td><td>${s.score}/${s.max||10}</td><td class="${s.verified?'up':''}">${gt}</td><td>${fmt(s.entry,r.sym)}</td><td>${fmt(s.sl,r.sym)}</td><td>${fmt(s.tp1,r.sym)}</td>${pr.rk}${pr.rw}<td>${s.entry==null?'–':s.rr.toFixed(1)}</td><td>${s.entry==null?'–':s.dist.toFixed(1)+' ATR'}</td><td title="${esc(rankTip(s))}">${rankParts(s).total.toFixed(1)}</td><td class="${r._mr.cls}" title="${esc(r._mr.tip)}" style="text-align:left;white-space:normal;min-width:210px">${esc(r._mr.txt)}</td>${bbc}</tr>`;
@@ -1868,7 +1869,7 @@ function crtCard(){const K=S.K,el=$('#crtc');if(!el)return;
   if(K.none){el.innerHTML='<div class="hint">No valid CRT in the last 4 '+tfn(K.ms)+' candles (needs a sweep of the previous candle\'s high/low and a close back inside its range).</div>';return}
   const sell=K.dir<0,ck=S.sig&&S.sig.chk&&S.sig.chk.find(x=>x.k==='CRT sync');
   el.innerHTML=`<div class="kv"><div>CRT TF</div><div>${tfn(K.ms)}${K.pend?' · sweep running':K.live?' · candle forming':' · closed'}</div><div>Bias</div><div class="${sell?'dn':'up'}">${sell?'SELL · high swept':'BUY · low swept'}</div><div>Range C1</div><div>${fmt(K.lo)} – ${fmt(K.hi)}</div><div>50% (TP1)</div><div>${fmt(K.mid)}</div>${K.pend?'':`<div>Target (TP2)</div><div>${fmt(K.tgt)}</div><div>Sweep extreme</div><div>${fmt(K.ext)}</div>`}${ck?`<div>SMC sync</div><div class="${ck.ok?'up':'dn'}">${ck.ok?'aligned':'not aligned'}</div>`:''}</div><div class="hint">${K.pend?'Price broke the range but has not closed back inside: wait for the CRT candle to close.':'CRT gives range + direction on '+tfn(K.ms)+'; entry only after an MSS/CHoCH + order block on '+$('#tf').value+'. SL sits beyond the sweep extreme.'}</div>`}
-const _rp=renderPanel;renderPanel=function(){_rp();crtCard();mvCard();try{bbCard()}catch(e){}};
+const _rp=renderPanel;renderPanel=function(){_rp();crtCard();mvCard();try{bbCard()}catch(e){}try{lvEnsure()}catch(e){}};
 $('#crt').addEventListener('change',()=>load(false));$('#lyCRT').addEventListener('change',()=>draw());$('#lyBB').addEventListener('change',()=>draw());
 /* seconds candles from live ticks: Binance Futures aggTrade WebSocket (REST seed + 3 s price-poll fallback) */
 const TK={ws:null,bars:[],cur:null,sec:0,sym:'',tm:null};
@@ -2105,7 +2106,7 @@ if(innerWidth<700)S.count=60;
 resize();load();
 </script>
 <script>
-const BBP={n:16,k:1.6,opp:.06,mir:.35,er:.20,room:1.2,allowPatah:false};
+const BBP={n:16,k:1.6,opp:.06,mir:.25,er:.20,room:1.2,allowPatah:false,allowFollow:false};
 /* ===== Bollinger Band module (BB 16, 1.6σ; ubah di BBP) · dibaca dari candle TERTUTUP agar tidak repaint ===== */
 function bbCalc(c,n,k){
   n=n||20;k=k||2;const L=c.length,mid=new Array(L).fill(null),up=new Array(L).fill(null),lo=new Array(L).fill(null),bw=new Array(L).fill(null),pb=new Array(L).fill(null);
@@ -2159,7 +2160,7 @@ function bbRead(sym,d,a,htf,pxIn){
 }
 /* ===== Kolektor tick multi-simbol & multi-detik (untuk screener & analisis semua TF). Terpisah dari stream chart agar tidak saling mengganggu ===== */
 const TS={secs:new Set(),syms:new Set(),ws:null,d:{}};
-function tsAdd(sym,p,ms){TS.secs.forEach(sec=>{const k=sec+'|'+sym,s=sec*1e3,t=Math.floor(ms/s)*s,o=TS.d[k]||(TS.d[k]={b:[],c:null});
+function tsAdd(sym,p,ms){if(TS.onTick)try{TS.onTick(sym,p,ms)}catch(e){}TS.secs.forEach(sec=>{const k=sec+'|'+sym,s=sec*1e3,t=Math.floor(ms/s)*s,o=TS.d[k]||(TS.d[k]={b:[],c:null});
   if(!o.c||o.c.t!==t){if(o.c){o.b.push(o.c);if(o.b.length>800)o.b.shift()}o.c={t,o:p,h:p,l:p,c:p,v:0}}
   else{o.c.h=Math.max(o.c.h,p);o.c.l=Math.min(o.c.l,p);o.c.c=p}})}
 async function tsEnsure(syms,secs){
@@ -2201,7 +2202,7 @@ function bbState(c,B,i,a){
   const h=B.bw.slice(Math.max(0,i-119),i+1).filter(x=>x!=null),pm=Math.min(...B.bw.slice(i-9,i-1).filter(x=>x!=null)),sq=h.filter(y=>y<=pm).length/h.length*100<=30;
   return{side,kMid,hug,ownMove,oppMove,mir,pos,oppClass,smooth:sm.ok,curv:sm.curv,er,chop,raw,kind:chop?'chop':raw,sq,pb:pb(i),mid:B.mid[i],up:B.up[i],lo:B.lo[i],a};
 }
-const bbOkEntry=st=>!st.chop&&(st.raw==='walk'||(st.raw==='walk-patah'&&BBP.allowPatah));
+const bbOkEntry=st=>!st.chop&&(st.raw==='walk'||(st.raw==='walk-patah'&&BBP.allowPatah)||(st.raw==='follow'&&BBP.allowFollow));
 const bbKindTxt={walk:'dorongan valid · halus','walk-patah':'dorongan tapi rim patah',follow:'searah (rim lawan tidak melebar)',koreksi:'rim lawan belum menikung',revert:'pantul (rim tidak bergerak)','baru-mid':'baru lewat tengah',transisi:'antara mid dan rim',chop:'CHOP'};
 function bbHist(cc,B,atr,st){
   if(!bbOkEntry(st))return null;
@@ -2226,7 +2227,7 @@ function bbSmc(sym,c,A,o){
     o=o||{};if(!c||c.length<60||!A)return null;
     const cc=o.closed?c:c.slice(0,-1),L=cc.length,i=L-1,B=bbCalc(cc,BBP.n,BBP.k),atr=calcATR(cc,14),a=atr[i];
     if(L<50||B.mid[i-9]==null||!(a>0))return null;
-    const st=bbState(cc,B,i,a),px=o.px!=null?o.px:(c.px!=null?c.px:c[c.length-1].c),spr=INFO(sym,px).spr,z=pipSz(sym),f=x=>fmt(x,sym),pp=x=>z?(Math.abs(x)/z).toFixed(0)+'p':f(Math.abs(x));
+    const st=bbState(cc,B,i,a),px=o.px!=null?o.px:(c.px!=null?c.px:c[c.length-1].c),spr=INFO(sym,px).spr,z=pipSz(sym),f=x=>fmt(x,sym),pp=x=>z?(Math.abs(x)/z<10?(Math.abs(x)/z).toFixed(1):(Math.abs(x)/z).toFixed(0))+'p':f(Math.abs(x));
     const sgn=x=>x>0?1:x<0?-1:0,s=st.side,smc=sgn(A.trend||0),K=o.K&&!o.K.none&&!o.K.err?o.K:null,crt=K?K.dir:0,htf=o.htf==null?0:sgn(o.htf),sgS=o.sg||null,tf=o.tf||'';
     const tn=d=>d>0?'bullish ▲':d<0?'bearish ▼':'range / belum jelas',own=s<0?'bawah':'atas',opp=s<0?'atas':'bawah',nm=s<0?'SELL':'BUY';
     const la=A.atr.length-1,ev=A.events.length?A.events[A.events.length-1]:null,evAge=ev?la-ev.idx:null;
@@ -2249,7 +2250,7 @@ function bbSmc(sym,c,A,o){
     g('pos',st.hug>=2,st.hug>=2?`Posisi: ${st.hug}/3 close menempel rim ${own} (%B ${st.pb.toFixed(2)})`:(st.kMid<=3?`Posisi: harga baru ${st.kMid} candle melewati tengah band (%B ${st.pb.toFixed(2)}), belum di rim → hati-hati`:`Posisi: harga antara mid dan rim (%B ${st.pb.toFixed(2)}), belum menempel rim ${own}`),st.kMid<=3&&st.hug<2?`baru ${st.kMid} candle lewat tengah`:'belum menempel rim');
     g('own',st.ownMove>=BBP.opp,`Rim ${own} ${s<0?'turun':'naik'} ${st.ownMove.toFixed(2)} ATR/candle (min ${BBP.opp})`,`rim ${own} belum bergerak searah`);
     const oc=st.oppClass;
-    g('opp',oc==='menikung',oc==='menikung'?`Rim ${opp} MENIKUNG berlawanan: ${st.oppMove.toFixed(2)} ATR/candle = ${Math.round(st.mir*100)}% dari rim ${own}, ${st.pos}/4 candle ${s<0?'naik':'turun'}`:oc==='mendongak'?`Rim ${opp} baru MENDONGAK: ${st.oppMove.toFixed(2)} ATR/candle = ${Math.round(Math.max(st.mir,0)*100)}% dari rim ${own} (butuh ≥${BBP.opp} dan ≥${Math.round(BBP.mir*100)}%, ${st.pos}/4 candle) → rawan koreksi`:oc==='datar'?`Rim ${opp} DATAR (${st.oppMove.toFixed(2)}) → belum membuka, rawan koreksi`:`Rim ${opp} ikut ${s<0?'turun':'naik'} searah (${st.oppMove.toFixed(2)}) → band tidak melebar, tenaga lemah, rawan koreksi`,oc==='menikung'?'':`rim ${opp} ${oc==='mendongak'?'baru mendongak':oc==='datar'?'datar':'ikut searah'}`);
+    g('opp',oc==='menikung'||(oc==='searah'&&BBP.allowFollow),oc==='menikung'?`Rim ${opp} MENIKUNG berlawanan: ${st.oppMove.toFixed(2)} ATR/candle = ${Math.round(st.mir*100)}% dari rim ${own}, ${st.pos}/4 candle ${s<0?'naik':'turun'}`:oc==='mendongak'?`Rim ${opp} baru MENDONGAK: ${st.oppMove.toFixed(2)} ATR/candle = ${Math.round(Math.max(st.mir,0)*100)}% dari rim ${own} (butuh ≥${BBP.opp} dan ≥${Math.round(BBP.mir*100)}%, ${st.pos}/4 candle) → rawan koreksi`:oc==='datar'?`Rim ${opp} DATAR (${st.oppMove.toFixed(2)}) → belum membuka, rawan koreksi`:`Rim ${opp} ikut ${s<0?'turun':'naik'} searah (${st.oppMove.toFixed(2)}) → band tidak melebar, tenaga lemah, rawan koreksi`,oc==='menikung'?'':`rim ${opp} ${oc==='mendongak'?'baru mendongak':oc==='datar'?'datar':'ikut searah'}`);
     g('curv',st.smooth||BBP.allowPatah,`Rim ${own} ${st.smooth?'melengkung halus':'bergerigi/patah'}${st.curv!=null?' (indeks '+st.curv.toFixed(2)+')':''}`,`rim ${own} patah`);
     const fr=(ev&&evAge<=15&&ev.dir===-s)||swOpp;
     g('fresh',!fr,fr?(swOpp?`Konteks: ${swOpp.side} swept ${la-swOpp.idx} candle lalu (sinyal ${s<0?'bullish':'bearish'}) melawan ${nm}`:`Konteks: ${ev.type} ${ev.dir>0?'bullish':'bearish'} baru ${evAge} candle lalu melawan ${nm}`):`Konteks: tidak ada CHoCH/BOS atau sweep melawan ${nm} dalam 10–15 candle`,swOpp?`${swOpp.side} swept baru`:`${ev&&ev.type||'CHoCH'} lawan baru`);
@@ -2263,7 +2264,7 @@ function bbSmc(sym,c,A,o){
     const hardFail=G.filter(x=>x.hard&&!x.ok);
     /* poin kekuatan */
     let pts=0;if(allOk){pts=(st.smooth?1:0)+(st.sq?1:0)+(htf===s?1:0)+(crt===s?1:0)+(swSup?1:0)+(st.oppMove>=.12?1:0)+(smc===s?1:0)+(sprPct<=10?1:0)}
-    const level=allOk?(pts>=6?'KUAT':pts>=4?'SEDANG':'LEMAH'):'–';
+    let level=allOk?(pts>=6?'KUAT':pts>=4?'SEDANG':'LEMAH'):'–';if(oc==='searah'&&level==='KUAT')level='SEDANG';
     let act,cls,head;
     const koreksi=['mendongak','datar','searah'].includes(oc)||(st.kMid<=3&&st.hug<2)||st.chop;
     if(allOk){act=nm;cls=s<0?'dn':'up';head=`${nm} valid · ${level}`}
@@ -2287,51 +2288,267 @@ function bbSmc(sym,c,A,o){
       Ls.push(`Level: kemungkinan pantul/koreksi ke mid band ${f(st.mid)}; ${nm} baru layak bila pantulan ditolak di mid atau rim ${opp} menikung`);
     }
     Ls.push('Statistik masa lalu bukan jaminan. Stop tetap dipasang.');
-    return{tf,st,smc,crt,htf,dirBB:allOk?s:0,side:s,pts,level,act,cls,head,trig,gates:G,plan:allOk?{entry:px,sl,tp,risk,mc,sprPips,sprPct,rr,mid:st.mid}:null,H,lines:Ls,px,a,sym};
+    return{tf,st,smc,crt,htf,dirBB:allOk?s:0,side:s,pts,level,act,cls,head,trig,gates:G,plan:allOk?{entry:px,sl,tp,risk,mc,sprPips,sprPct,rr,mid:st.mid}:null,H,lines:Ls,px,a,sym,pd};
   }catch(e){return null}
 }
 function bbBrief(x){const t=v=>v>0?'▲':v<0?'▼':'–',st=x.st;return`SMC ${t(x.smc)} · CRT ${t(x.crt)} · BB ${st.side<0?'bawah':'atas'}: ${bbKindTxt[st.kind]||st.kind}`}
-function bbPlanCell(x,sym){
-  const f=v=>fmt(v,sym),z=pipSz(sym),pp=v=>z?(Math.abs(v)/z).toFixed(0)+'p':f(Math.abs(v)),p=x.plan,sg=v=>(v<0?'−':'+')+'$'+Math.abs(v).toFixed(2);
-  if(!p)return`<td style="text-align:left;white-space:normal;min-width:230px;opacity:.8"><small>${esc(x.trig)}</small></td>`;
+function bbPlanParts(x,sym){
+  const f=v=>fmt(v,sym),z=pipSz(sym),pp=v=>z?(Math.abs(v)/z<10?(Math.abs(v)/z).toFixed(1):(Math.abs(v)/z).toFixed(0))+'p':f(Math.abs(v)),p=x.plan,sg=v=>(v<0?'−':'+')+'$'+Math.abs(v).toFixed(2);
+  if(!p)return{cls:'',style:'text-align:left;white-space:normal;min-width:230px;opacity:.8',inner:`<small>${esc(x.trig)}</small>`};
   const m=p.mc;
-  return`<td class="${x.cls}" style="text-align:left;white-space:normal;min-width:230px">E ${f(p.entry)} · SL ${f(p.sl)} <small>(${pp(p.entry-p.sl)}${m?' −$'+m.loss.toFixed(2):''})</small><br>TP ${f(p.tp)} <small>(${pp(p.tp-p.entry)} · RR ${p.rr.toFixed(1)}${m?' '+sg(m.net1*m.loss)+' bersih':''})</small><br><small>spread ${p.sprPips!=null?p.sprPips.toFixed(1)+'p':f(p.sprPct)} = ${p.sprPct.toFixed(0)}% stop${x.H&&x.H.n>=8?' · run median '+pp(x.H.mfeMed):''}</small></td>`;
+  return{cls:x.cls,style:'text-align:left;white-space:normal;min-width:230px',inner:`E ${f(p.entry)} · SL ${f(p.sl)} <small>(${pp(p.entry-p.sl)}${m?' −$'+m.loss.toFixed(2):''})</small><br>TP ${f(p.tp)} <small>(${pp(p.tp-p.entry)} · RR ${p.rr.toFixed(1)}${m?' '+sg(m.net1*m.loss)+' bersih':''})</small><br><small>spread ${p.sprPips!=null?p.sprPips.toFixed(1)+'p':f(p.sprPct)} = ${p.sprPct.toFixed(0)}% stop${x.H&&x.H.n>=8?' · run median '+pp(x.H.mfeMed):''}</small>`};
 }
+function bbPlanCell(x,sym,attr){const q=bbPlanParts(x,sym);return`<td ${attr||''} class="${q.cls}" style="${q.style}">${q.inner}</td>`}
+function bbHeadParts(x){return{cls:x.cls,title:x.lines.join('\n'),inner:`<b>${esc(x.head)}</b><br><small>${esc(bbBrief(x))}</small>`}}
 function bbCells(r){
-  const na='<td>–</td><td>–</td>';
+  const na='<td>–</td><td>–</td>'+bbAlignCell(r);
   try{
     const d=S.D&&S.D[r.sym];if(!d||!r.A)return na;
-    let K=null;try{K=crtFor(d,{bt:true,sym:r.sym})}catch(e){}
-    let tf='';try{tf=tfKey(d)}catch(e){}
-    const x=bbSmc(r.sym,d,r.A,{sg:r.sg,K,htf:r.h==null?null:r.h,tf,closed:true});r._bb=x;if(!x)return na;
-    return`<td class="${x.cls}" title="${esc(x.lines.join('\n'))}" style="text-align:left;white-space:normal;min-width:200px"><b>${esc(x.head)}</b><br><small>${esc(bbBrief(x))}</small></td>`+bbPlanCell(x,r.sym);
+    const E=LVS[r.sym],tfS=$('#scStyle').value;let x=E&&E.ready&&E.rows?E.rows[tfS]:null;
+    if(!x){let K=null;try{K=crtFor(d,{bt:true,sym:r.sym})}catch(e){}let tf='';try{tf=tfKey(d)}catch(e){}x=bbSmc(r.sym,d,r.A,{sg:r.sg,K,htf:r.h==null?null:r.h,tf,closed:true})}
+    r._bb=x;if(!x)return na;const hp=bbHeadParts(x);
+    return`<td data-bbc="${esc(r.sym)}" class="${hp.cls}" title="${esc(hp.title)}" style="text-align:left;white-space:normal;min-width:200px">${hp.inner}</td>`+bbPlanCell(x,r.sym,`data-bbp="${esc(r.sym)}"`)+bbAlignCell(r);
   }catch(e){return na}
 }
 function bbDetail(x){return`<div class="vd ${x.cls}">${esc(x.head)}<small>${esc(bbBrief(x))} · BB(${BBP.n},${BBP.k}) atas ${fmt(x.st.up,x.sym)} · mid ${fmt(x.st.mid,x.sym)} · bawah ${fmt(x.st.lo,x.sym)}</small></div><ul class="why">${x.lines.map(l=>`<li class="${l[0]==='✓'?'up':l[0]==='✗'?'dn':l[0]==='!'?'warn':''}">${esc(l)}</li>`).join('')}</ul>`}
 function bbCard(){
-  const el=$('#bbc');if(!el)return;S.bb=null;
+  const el=$('#bbc');if(!el)return;{const E0=LVS[S.sym];if(E0&&E0.ready&&E0.rows[$('#tf').value])return}S.bb=null;
   const c=S.candles,A=S.A;if(!c||!A||c.length<60){el.innerHTML='<div class="hint">Data belum cukup untuk Bollinger (butuh ≥60 candle).</div>';return}
   const tf=$('#tf').value,x=bbSmc(S.sym,c,A,{sg:S.sig,K:S.K,htf:S.htfTrend,tf});
   if(!x){el.innerHTML='<div class="hint">Bollinger belum bisa dihitung.</div>';return}
   S.bb=x.plan?{entry:x.plan.entry,sl:x.plan.sl,tp:x.plan.tp,sig:x.dirBB}:null;
   el.innerHTML=`<div class="ckh">Timeframe aktif: ${esc(tf)} · berubah otomatis saat TF chart diganti</div>`+bbDetail(x);
 }
+/* ===== Konfluensi antar-TF: scalp (leverage kecil) & swing (leverage besar). Bukan jaminan: hanya menyaring kondisi yang searah ===== */
+async function bbRows(sym,useT,onP){
+  const n=clamp(+($('#swl')?$('#swl').value:5)||5,2,15),load=['1d','4h','1h','15m','5m','1m'].concat(useT?['30s','15s']:[]),D={},A={},miss={};
+  if(useT)try{await tsEnsure([sym],[15,30])}catch(e){}
+  for(const t of load){if(onP)onP(t);try{D[t]=await tdS(sym,t);A[t]=analyze(D[t],n)}catch(e){if(TFMS[t]<6e4){miss[t]=e.message;continue}return{rows:[],miss,err:`${t}: ${e.message}`}}}
+  const sv=[S.M,S.K],rows=[];
+  try{['15s','30s','1m','5m','15m','1h','4h','1d'].forEach(t=>{if(!D[t])return;const c=D[t],htf=HTF[t]&&A[HTF[t]]?A[HTF[t]].trend:null;let sg=null,K=null;try{sg=buildSignal(c,A[t],htf,c.px,{sym})}catch(e){}try{K=crtFor(c,{bt:true,sym})}catch(e){}const x=bbSmc(sym,c,A[t],{sg,K,htf,tf:t,px:c.px,closed:true});if(x)rows.push(x)})}finally{S.M=sv[0];S.K=sv[1]}
+  return{rows,miss,err:null};
+}
+function bbAlign(rows,bal){
+  const by={};rows.forEach(x=>by[x.tf]=x);
+  const tick=!!(by['15s']&&by['30s']),ar=d=>d>0?'▲':d<0?'▼':'–',dirOf=x=>x.st.chop?0:x.smc;
+  const defs=[{id:'scalp',name:'Scalp · leverage kecil',tfs:tick?['15s','30s','1m']:['1m','5m','15m'],min:2,above:tick?'5m':'1h',pick:'small'},
+              {id:'swing',name:'Swing · leverage besar',tfs:['15m','1h','4h','1d'],min:3,above:null,pick:'low'}];
+  const out={};
+  defs.forEach(def=>{
+    const items=def.tfs.map(t=>by[t]).filter(Boolean),n=items.length,r={id:def.id,name:def.name,n,lines:[],label:'',cls:'',arrows:items.map(x=>x.tf+(x.st.chop?'≈':ar(x.smc))).join(' '),plan:null};out[def.id]=r;
+    const f=x=>fmt(x,items[0]?items[0].sym:'');
+    if(n<def.min){r.label='DATA TF KURANG';r.lines.push(`Butuh minimal ${def.min} TF dari ${def.tfs.join('/')}; baru ada ${n}.${def.id==='scalp'&&!tick?' Tick 15s/30s belum siap atau simbol tanpa feed detik, memakai 1m/5m/15m.':''}`);return}
+    const dirs=items.map(dirOf),up=dirs.filter(d=>d>0).length,dn=dirs.filter(d=>d<0).length,dom=up>dn?1:dn>up?-1:0,agree=Math.max(up,dn),opp=Math.min(up,dn),nm=dom>0?'BUY':'SELL';
+    const mid1=by['1h']?dirOf(by['1h']):0,mid4=by['4h']?dirOf(by['4h']):0;
+    const cautious=def.id==='swing'&&agree>=3&&opp===1&&mid1===dom&&mid4===dom&&by['1d']&&dirOf(by['1d'])===-dom,strong=def.id==='scalp'?(n>=3&&agree===n):(agree>=3&&opp===0&&mid1===dom&&mid4===dom),normal=cautious||(def.id==='scalp'?(agree>=2&&opp===0):(agree>=2&&opp===0&&mid1===dom));
+    r.lines.push(`TF ${def.id==='scalp'?(tick?'detik+1m':'1m–15m'):'atas'}: ${r.arrows} → ${agree}/${n} ${dom?(dom>0?'bullish':'bearish'):'tidak searah'}${items.some(x=>x.st.chop)?' (≈ = chop, tidak dihitung sebagai tren nyata)':''}`);
+    const pds=items.filter(x=>x.pd),avg=pds.length?pds.reduce((u,x)=>u+x.pd.pct,0)/pds.length:null;
+    const zoneOk=avg==null?false:dom>0?avg<=.5:avg>=.5,zoneIdeal=avg==null?false:dom>0?avg<=.38:avg>=.62;
+    if(avg!=null)r.lines.push(`Zona rata-rata: ${avg<.5?'Discount':'Premium'} ${Math.round(avg*100)}% ${dom?(zoneOk?(zoneIdeal?'→ ideal untuk '+nm:'→ cukup untuk '+nm):'→ TIDAK cocok untuk '+nm+' (idealnya '+(dom>0?'discount ≤38%':'premium ≥62%')+')'):''}`);
+    const hx=def.above?by[def.above]:null,hd=hx?dirOf(hx):0,hiOpp=hd===-dom&&dom!==0;
+    if(hx)r.lines.push(`TF atas ${def.above}: ${hx.st.chop?'chop':hd>0?'bullish ▲':hd<0?'bearish ▼':'range'}${hiOpp?' → MELAWAN, tahan':''}`);
+    const cand=items.filter(x=>x.plan&&x.dirBB===dom);let pl=null;
+    if(cand.length)pl=def.pick==='small'?cand.slice().sort((a,b)=>(a.plan.mc?a.plan.mc.loss:a.plan.risk)-(b.plan.mc?b.plan.mc.loss:b.plan.risk))[0]:cand[0];
+    const sgm=v=>(v<0?'−':'+')+'$'+Math.abs(v).toFixed(2);
+    if(pl){const p=pl.plan,z=pipSz(pl.sym),pp=v=>z?(Math.abs(v)/z).toFixed(0)+'p':fmt(Math.abs(v),pl.sym),m=p.mc;
+      r.plan={tf:pl.tf,txt:`${pl.tf}: E ${fmt(p.entry,pl.sym)} · SL ${pp(p.entry-p.sl)}${m?' −$'+m.loss.toFixed(2):''} · TP ${pp(p.tp-p.entry)}${m?' '+sgm(m.net1*m.loss)+' bersih':''}`};
+      r.lines.push('Entry nyata '+r.plan.txt+` (RR ${p.rr.toFixed(1)}, spread ${p.sprPct.toFixed(0)}% stop)`);
+      if(def.id==='swing'&&m&&bal>0){const lot=.01*(bal*.01)/m.loss;r.lines.push(lot>=.01?`Ukuran: risiko 1% saldo ($${(bal*.01).toFixed(2)}) ≈ ${lot.toFixed(2)} lot dengan SL ${pp(p.entry-p.sl)}`:`Ukuran: 0.01 lot saja sudah ${(m.loss/bal*100).toFixed(0)}% saldo pada SL ini (>1%): saldo terlalu kecil untuk swing di TF ini`)}}
+    else{const lo=items[0];r.lines.push('Entry nyata: belum ada TF dengan SEMUA syarat ✓ pada arah '+(dom?nm:'ini')+(lo?' · '+lo.trig:''))}
+    if(opp>0&&!cautious){r.label='KONFLIK TF';r.cls='warn';r.lines.push('TF berlawanan arah: '+items.filter(x=>dirOf(x)===-dom).map(x=>x.tf).join(', ')+' → kemungkinan koreksi, bukan tren searah')}
+    else if(!dom||!(strong||normal)){r.label='WAIT';r.cls='';r.lines.push('Tren searah belum cukup nyata (butuh '+(def.id==='scalp'?'minimal 2 TF searah tanpa lawan':'minimal 2 TF atas searah termasuk 1h')+')')}
+    else if(!zoneOk){r.label='TUNGGU PULLBACK';r.cls='warn';const e=pds[0]?pds[0].pd.eq:null;r.lines.push(`${nm} di zona ${dom>0?'premium':'discount'}: tunggu harga ${dom>0?'turun ke ≤':'naik ke ≥'} EQ ${e!=null?fmt(e,items[0].sym):''}`)}
+    else if(hiOpp){r.label='TUNGGU · TF ATAS MELAWAN';r.cls='warn'}
+    else if(!pl){r.label=`TUNGGU PEMICU ${nm}`;r.cls='warn'}
+    else{r.label=(strong&&zoneIdeal?'STRONG ':'')+nm+(cautious?' · hati-hati 1d melawan':'');r.cls=dom>0?'up':'dn'}
+    r.lines.push('Konfluensi memperbesar peluang, bukan jaminan. Stop tetap dipasang.');
+  });
+  return out;
+}
+function bbAlignHTML(al){
+  return['scalp','swing'].map(k=>{const r=al[k];return`<div class="vd ${r.cls}">${esc(r.name)}: ${esc(r.label||'–')}<small>${esc(r.arrows)}</small></div><ul class="why">${r.lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`}).join('');
+}
+function bbAlignInner(sym){
+  S.alCache=S.alCache||{};const c=S.alCache[sym];
+  if(!c)return`<a data-al="${esc(sym)}" style="cursor:pointer;text-decoration:underline" title="Memuat 1d/4h/1h/15m/5m/1m (≈6 kredit) + tick 15s/30s bila tersedia">hitung konfluensi</a>`;
+  const one=k=>{const x=c.al[k];return`<span class="${x.cls}"><b>${k==='scalp'?'Scalp':'Swing'}: ${esc(x.label||'–')}</b></span> <small>${esc(x.arrows)}</small>${x.plan?`<br><small>${esc(x.plan.txt)}</small>`:''}`};
+  const ft=c.state==='live'?'<span class="lvdot"></span> LIVE':c.state==='closed'?`⏸ market tutup · data terakhir ${esc(c.last||'')}`:c.state==='stale'?'FEED STALE · sinyal ditahan':`<a data-al="${esc(sym)}" style="cursor:pointer;text-decoration:underline">perbarui</a> · ${Math.max(0,Math.round((Date.now()-c.t)/60000))} mnt lalu`;
+  return`${one('scalp')}<br>${one('swing')}<br><small>${ft}</small>`;
+}
+function bbAlignCell(r){const c=(S.alCache||{})[r.sym];return`<td data-alc="${esc(r.sym)}" ${c?`title="${esc(bbAlignText(c.al))}" `:''}style="text-align:left;white-space:normal;min-width:${c?260:150}px">${bbAlignInner(r.sym)}</td>`}
+function bbAlignText(al){return['scalp','swing'].map(k=>al[k].name+': '+al[k].label+'\n'+al[k].lines.join('\n')).join('\n\n')}
+async function bbAlignRun(sym){
+  const p=$('#prog');try{
+    const useT=BN.ok(sym),R=await bbRows(sym,useT,t=>{if(p)p.textContent=`Konfluensi ${sym}: memuat ${t}…`});
+    if(R.err){if(p)p.textContent=R.err;return}
+    const bal=+($('#bal')?$('#bal').value:0)||0;S.alCache=S.alCache||{};S.alCache[sym]={al:bbAlign(R.rows,bal),t:Date.now(),miss:R.miss};
+    if(p)p.textContent=`Konfluensi ${sym} selesai`;if(typeof renderScan==='function')renderScan();
+  }catch(e){if(p)p.textContent='Konfluensi gagal: '+e.message}
+}
+(function(){const _rs=renderScan;renderScan=function(){_rs();try{lvEnsure()}catch(e){}}})();
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('[data-al]');if(a){e.stopPropagation();bbAlignRun(a.getAttribute('data-al'))}},true);
 async function bbMtf(){
   const el=$('#bbm');if(!el)return;
   if(!KEY()){el.textContent='Masukkan API key Twelve Data dulu.';return}
-  const sym=S.sym||$('#sym').value.trim().toUpperCase(),n=clamp(+$('#swl').value||5,2,15),useT=$('#bbTick')&&$('#bbTick').checked,load=['1d','4h','1h','15m','5m','1m'].concat(useT?['30s','15s','5s','1s']:[]),D={},A={},miss={};
-  if(useT)try{await tsEnsure(BN.ok(sym)?[sym]:[],[1,5,15,30])}catch(e){}
-  for(const t of load){el.textContent=`Memuat ${t}…`;try{D[t]=await tdS(sym,t);A[t]=analyze(D[t],n)}catch(e){if(TFMS[t]<6e4){miss[t]=e.message;continue}el.innerHTML=`<div class="hint warn">${t}: ${esc(e.message)}</div>`;break}}
-  const sv=[S.M,S.K],rows=[];
-  try{['1s','5s','15s','30s','1m','5m','15m','1h','4h','1d'].forEach(t=>{if(!D[t])return;const c=D[t],htf=HTF[t]&&A[HTF[t]]?A[HTF[t]].trend:null;let sg=null,K=null;try{sg=buildSignal(c,A[t],htf,c.px,{sym})}catch(e){}try{K=crtFor(c,{bt:true,sym})}catch(e){}const x=bbSmc(sym,c,A[t],{sg,K,htf,tf:t,px:c.px,closed:true});if(x)rows.push(x)})}finally{S.M=sv[0];S.K=sv[1]}
+  const sym=S.sym||$('#sym').value.trim().toUpperCase(),useT=$('#bbTick')&&$('#bbTick').checked;
+  const R=await bbRows(sym,useT,t=>{el.textContent=`Memuat ${t}…`});
+  if(R.err){el.innerHTML=`<div class="hint warn">${esc(R.err)}</div>`;return}
+  const rows=R.rows,miss=R.miss;
   if(!rows.length&&!Object.keys(miss).length){el.innerHTML='<div class="hint warn">Belum ada TF yang berhasil dimuat.</div>';return}
+  const bal=+($('#bal')?$('#bal').value:0)||0,al=bbAlign(rows,bal);S.alCache=S.alCache||{};S.alCache[sym]={al,t:Date.now(),miss};
   const t=v=>v>0?'<span class="up">▲</span>':v<0?'<span class="dn">▼</span>':'–';
-  let h=`<div class="ckh">${esc(sym)} · BB(${BBP.n},${BBP.k}) × SMC × CRT · angka dihitung dari data TF masing-masing</div><table><thead><tr><th>TF</th><th>SMC</th><th>CRT</th><th>BB rim</th><th>Keputusan</th><th>Entry · SL · TP / pemicu</th></tr></thead><tbody>`;
+  let h=`<div class="ckh">${esc(sym)} · konfluensi antar-TF (tren nyata = SMC searah dan tidak chop)</div>`+bbAlignHTML(al)+`<div class="ckh" style="margin-top:10px">${esc(sym)} · BB(${BBP.n},${BBP.k}) × SMC × CRT per timeframe</div><table><thead><tr><th>TF</th><th>SMC</th><th>CRT</th><th>BB rim</th><th>Keputusan</th><th>Entry · SL · TP / pemicu</th></tr></thead><tbody>`;
   Object.keys(miss).sort((a,b)=>TFMS[a]-TFMS[b]).forEach(k=>{h+=`<tr><td><b>${k}</b></td><td colspan="5" class="warn" style="text-align:left">${esc(miss[k])}</td></tr>`});
-  rows.forEach(x=>{h+=`<tr><td><b>${x.tf}</b></td><td>${t(x.smc)}</td><td>${t(x.crt)}</td><td style="text-align:left">${x.st.side<0?'bawah':'atas'} · ${esc(bbKindTxt[x.st.kind]||x.st.kind)}</td><td class="${x.cls}" style="text-align:left;white-space:normal;min-width:170px">${esc(x.head)}</td>${bbPlanCell(x,sym)}</tr>`});
-  h+='</tbody></table>'+rows.map(x=>`<details ${x.dirBB?'open':''} style="margin-top:8px"><summary style="cursor:pointer;font-weight:700">${x.tf} · <span class="${x.cls}">${esc(x.head)}</span></summary>${bbDetail(x)}</details>`).join('')+'<div class="hint">Entry/SL/TP hanya muncul jika SEMUA syarat keras ✓ (rezim, rim menempel, rim lawan menikung, rim halus, SMC searah, tanpa CHoCH/sweep lawan, ruang ke zona lawan, spread). Selain itu yang tampil adalah pemicu berangka. Bukan saran keuangan.</div>';
-  el.innerHTML=h;
+  rows.slice().sort((a,b)=>TFMS[a.tf]-TFMS[b.tf]).forEach(x=>{h+=`<tr><td><b>${x.tf}</b></td><td>${t(x.smc)}</td><td>${t(x.crt)}</td><td style="text-align:left">${x.st.side<0?'bawah':'atas'} · ${esc(bbKindTxt[x.st.kind]||x.st.kind)}</td><td class="${x.cls}" style="text-align:left;white-space:normal;min-width:170px">${esc(x.head)}</td>${bbPlanCell(x,sym)}</tr>`});
+  h+='</tbody></table>'+rows.slice().sort((a,b)=>TFMS[a.tf]-TFMS[b.tf]).map(x=>`<details ${x.dirBB?'open':''} style="margin-top:8px"><summary style="cursor:pointer;font-weight:700">${x.tf} · <span class="${x.cls}">${esc(x.head)}</span></summary>${bbDetail(x)}</details>`).join('')+'<div class="hint">Entry/SL/TP hanya muncul jika SEMUA syarat keras ✓ (rezim, rim menempel, rim lawan menikung, rim halus, SMC searah, tanpa CHoCH/sweep lawan, ruang ke zona lawan, spread). Selain itu yang tampil adalah pemicu berangka. Bukan saran keuangan.</div>';
+  el.innerHTML=h;if(typeof renderScan==='function'&&S.scan&&S.scan.length)try{renderScan()}catch(e){}
 }
+/* ===== LIVE ENGINE multi-simbol: simbol chart + N baris scan teratas berjalan otomatis (tanpa klik) ===== */
+const LVS={},LVC={order:['1d','4h','1h','15m','5m','1m','30s','15s'],q:Promise.resolve(),tm:null,pt:null,rt:null,raf:0,rr:0,marks:[],log:[],hid:0};
+const lvStale=E=>!E.closed&&E.pxT&&Date.now()-E.pxT>(BN.ok(E.sym)?8000:20000);
+const lvHH=t=>{try{return new Date(t).toTimeString().slice(0,8)}catch(e){return''}};
+function lvWanted(){
+  const n=clamp(+($('#bbWatch')?$('#bbWatch').value:3)||0,0,8),out=[];if(S.sym)out.push(S.sym);
+  try{const rank=r=>r.err?-1:rankParts(r.sg).total;[...(S.scan||[])].sort((a,b)=>rank(b)-rank(a)).filter(r=>!r.err).slice(0,n).forEach(r=>{if(!out.includes(r.sym))out.push(r.sym)})}catch(e){}
+  return out;
+}
+function lvEnsure(){
+  const on=$('#bbLive')&&$('#bbLive').checked;
+  if(!on){Object.keys(LVS).forEach(lvDrop);return}
+  if(!KEY()||S.demo)return;
+  const want=lvWanted();
+  Object.keys(LVS).forEach(s=>{if(!want.includes(s))lvDrop(s)});
+  want.forEach(s=>{if(!LVS[s])lvAdd(s)});
+  lvTimers();
+}
+function lvTimers(){
+  if(!LVC.tm){LVC.tm=setInterval(()=>{Object.values(LVS).forEach(lvEval)},500);LVC.pt=setInterval(lvPollLoop,1500);LVC.rt=setInterval(lvRetryLoop,6000);
+    TS.onTick=(s,p,ms)=>{const E=LVS[s];if(E&&E.ready)lvTick(E,p,ms)}}
+}
+function lvDrop(sym){
+  const E=LVS[sym];if(E)E.dead=true;delete LVS[sym];
+  if(!Object.keys(LVS).length){clearInterval(LVC.tm);clearInterval(LVC.pt);clearInterval(LVC.rt);LVC.tm=LVC.pt=LVC.rt=null;TS.onTick=null}
+}
+function lvAdd(sym){
+  const E={sym,ready:false,loading:true,dead:false,L:{},miss:{},px:null,pxT:0,tk:0,ev:-1,cl:null,stl:null,closed:false,rows:{},al:null,st:{},warm:3,feed:'',err:'',busy:false,html:'',hc:''};
+  LVS[sym]=E;LVC.q=LVC.q.then(()=>lvLoad(E)).catch(()=>{E.loading=false});
+}
+async function lvLoad(E){
+  const sym=E.sym,useT=BN.ok(sym);if(E.dead)return;
+  const say=m=>{if(sym===S.sym&&$('#bbm'))$('#bbm').textContent=m};
+  try{if(typeof useCr==='function'&&useCr(0)+7>CRL()-30){E.err='Kredit harian hampir habis: live tidak dimulai untuk '+sym;E.loading=false;return}}catch(e){}
+  if(useT)try{await tsEnsure(Object.keys(LVS).filter(s=>BN.ok(s)),[15,30])}catch(e){}
+  const L={},miss={};
+  for(const t of LVC.order){
+    if(E.dead)return;if(TFMS[t]<6e4&&!useT)continue;
+    say(`LIVE · memuat ${sym} ${t}…`);
+    try{const d=await tdS(sym,t);if(E.dead)return;L[t]=lvMake(t,d)}
+    catch(e){if(TFMS[t]<6e4){miss[t]=e.message;continue}E.err=`${t}: ${e.message}`;E.loading=false;if(sym===S.sym&&$('#bbm'))$('#bbm').innerHTML=`<div class="hint warn">LIVE ${esc(sym)} gagal memuat ${t}: ${esc(e.message)}</div>`;return}
+  }
+  const d1=L['1m']||L['5m']||L['15m']||L['1h']||L['4h']||L['1d'];if(!d1){E.err='data kosong';E.loading=false;return}
+  E.L=L;E.miss=miss;E.px=d1.lv?d1.lv.c:d1.d[d1.d.length-1].c;E.pxT=Date.now();E.ready=true;E.loading=false;E.ev=-1;
+  E.feed=useT?'Binance WebSocket · real-time':'polling ±5 detik (tick gratis hanya XAU/XAG/XPT/BTC/ETH)';
+}
+function lvMake(t,d){const last=d[d.length-1],per=TFMS[t],lv=d.lv?{...d.lv}:{t:last.t+per,o:last.c,h:last.c,l:last.c,c:last.c,v:0};return{d:d.slice(),lv,dirty:true,A:null,K:null,sg:null,htf:null}}
+async function lvPollLoop(){
+  if(document.hidden)return;
+  const list=Object.values(LVS).filter(E=>E.ready&&!BN.ok(E.sym));if(!list.length)return;
+  const E=list[LVC.rr++%list.length];
+  try{if(!mkt(E.sym).open)return;if(typeof useCr==='function'&&useCr(0)>=CRL()-30)return;const p=await livePx(E.sym);if(p>0&&!E.dead)lvTick(E,p,Date.now())}catch(e){}
+}
+async function lvRetryLoop(){
+  const bn=Object.keys(LVS).filter(s=>BN.ok(s)&&LVS[s].ready);
+  if(bn.length&&!TS.ws)try{await tsEnsure(bn,[15,30])}catch(e){}
+  for(const E of Object.values(LVS)){if(!E.ready)continue;for(const t of Object.keys(E.miss)){try{const d=await tdS(E.sym,t);if(E.dead)break;E.L[t]=lvMake(t,d);delete E.miss[t]}catch(e){E.miss[t]=e.message}}}
+}
+function lvTick(E,p,ms){
+  if(!E.ready||!(p>0))return;E.px=p;E.pxT=Date.now();E.tk++;
+  for(const t in E.L){const L=E.L[t],per=TFMS[t];
+    if(ms>=L.lv.t+per){const k=Math.floor((ms-L.lv.t)/per);L.d.push({...L.lv});if(L.d.length>900)L.d.shift();L.lv={t:L.lv.t+k*per,o:p,h:p,l:p,c:p,v:0};L.dirty=true}
+    else{if(p>L.lv.h)L.lv.h=p;if(p<L.lv.l)L.lv.l=p;L.lv.c=p}}
+  if(E.sym===S.sym)lvChart(E);
+}
+function lvChart(E){
+  try{
+    if(!S.candles||!S.candles.length)return;const tf=$('#tf').value,L=E.L[tf];if(!L)return;
+    const last=S.candles[S.candles.length-1],lv=L.lv;
+    if(last.t===lv.t){last.h=lv.h;last.l=lv.l;last.c=lv.c}else if(lv.t>last.t&&lv.t-last.t<=TFMS[tf]*3){S.candles.push({...lv})}else return;
+    lvDraw();
+  }catch(e){}
+}
+function lvDraw(){if(!LVC.raf)LVC.raf=requestAnimationFrame(()=>{LVC.raf=0;try{draw()}catch(e){}})}
+function lvEval(E){
+  if(!E.ready||E.busy||E.dead)return;
+  const cl=!mkt(E.sym).open,st=lvStale({...E,closed:cl});
+  if(E.tk===E.ev&&E.cl===cl&&E.stl===st)return;E.ev=E.tk;E.cl=cl;E.stl=st;E.closed=cl;E.busy=true;
+  const sv=[S.M,S.K];
+  try{
+    const sym=E.sym,n=clamp(+($('#swl')?$('#swl').value:5)||5,2,15),px=E.px,rows=[],by={},bal=+($('#bal')?$('#bal').value:0)||0;
+    for(const t of LVC.order){const L=E.L[t];if(!L)continue;
+      if(L.dirty){L.A=analyze(L.d,n);const hk=HTF[t],hl=hk?E.L[hk]:null;L.htf=hl&&hl.A?hl.A.trend:null;try{L.sg=buildSignal(L.d,L.A,L.htf,px,{sym})}catch(e){L.sg=null}try{L.K=crtFor(L.d,{bt:true,sym})}catch(e){L.K=null}L.dirty=false}
+      const x=bbSmc(sym,L.d,L.A,{sg:L.sg,K:L.K,htf:L.htf,tf:t,px,closed:true});if(x){rows.push(x);by[t]=x}}
+    E.rows=by;E.al=bbAlign(rows,bal);lvEvents(E,rows);lvRender(E,rows);
+  }catch(e){}finally{S.M=sv[0];S.K=sv[1];E.busy=false}
+}
+function lvEvents(E,rows){
+  const al=E.al,now=Date.now(),f=x=>fmt(x,E.sym);if(E.warm>0)E.warm--;if(E.closed||lvStale(E))return;
+  const upd=(name,on,dir)=>{const o=E.st[name]||(E.st[name]={on:false,dir:0,cnt:0,off:0});let started=false,ended=false;
+    if(on){o.cnt++;o.off=0;if(o.cnt>=2&&(!o.on||o.dir!==dir)){o.on=true;o.dir=dir;started=true}}
+    else{o.cnt=0;if(o.on&&++o.off>=3){o.on=false;ended=true}}
+    return{started,ended}};
+  const emit=(type,msg,mk,loud)=>{
+    if(E.warm>0)return;
+    LVC.log.unshift({t:now,type,sym:E.sym,msg});if(LVC.log.length>60)LVC.log.length=60;
+    if(mk){LVC.marks.push({sym:E.sym,ts:now,px:E.px,...mk});if(LVC.marks.length>120)LVC.marks.shift()}
+    if(loud)try{if(typeof AD!=='undefined'&&AD.on)alarm(`${E.sym} ${msg}`,type==='ENTRY'?'ENTRY':'WATCH')}catch(e){}
+  };
+  ['scalp','swing'].forEach(g=>{
+    const r=al[g];if(!r)return;const nm=g==='scalp'?'SCALP':'SWING',dir=/BUY/.test(r.label)?1:/SELL/.test(r.label)?-1:0;
+    const isE=!!(r.plan&&dir&&r.cls),isK=!isE&&/TUNGGU PEMICU/.test(r.label),kd=isK?(/BUY/.test(r.label)?1:-1):0;
+    const e=upd('E|'+g,isE,dir),k=upd('K|'+g,isK,kd);
+    if(e.started)emit('ENTRY',`${nm} ${r.label} @ ${f(E.px)} · ${r.plan.txt}`,{kind:'ENTRY',dir,tf:r.plan.tf},true);
+    if(e.ended)emit('BATAL',`${nm} entry tidak lagi valid: ${r.label}`,null,false);
+    if(k.started)emit('KONFIRMASI',`${nm} arah ${kd>0?'BUY':'SELL'} searah antar-TF, menunggu pemicu entry @ ${f(E.px)}`,{kind:'KONF',dir:kd,tf:g==='scalp'?(E.L['15s']?'15s':'1m'):'15m'},true);
+  });
+  if(E.sym===S.sym){const tf=$('#tf').value,x=E.rows[tf],t=upd('T|'+tf,!!(x&&x.plan),x&&x.plan?x.dirBB:0);
+    if(t.started)emit('TF',`BB·SMC ${tf} ${x.act} valid @ ${f(E.px)}`,{kind:'TF',dir:x.dirBB,tf},false)}
+}
+function lvState(E){return E.closed?'closed':lvStale(E)?'stale':'live'}
+function lvLast(E){const L=E.L['1m']||E.L['5m']||E.L['15m']||E.L['1h']||E.L['1d'];const t=L?(L.d.length?L.d[L.d.length-1].t:0):0;try{return t?new Date(t).toLocaleString('id-ID',{weekday:'short',hour:'2-digit',minute:'2-digit'}):''}catch(e){return''}}
+function lvBanner(E){
+  const al=E.al;if(!al)return'';const s=lvState(E),age=Math.round((Date.now()-E.pxT)/1000);
+  const one=g=>{const r=al[g],nm=g==='scalp'?'SCALP':'SWING',dir=/BUY/.test(r.label)?1:/SELL/.test(r.label)?-1:0;let t;
+    if(r.plan&&dir&&r.cls)t=`ENTRY ${dir>0?'▲ BUY':'▼ SELL'}${/STRONG/.test(r.label)?' · STRONG':''} · ${r.plan.txt}`;
+    else if(/TUNGGU PEMICU/.test(r.label))t=`KONFIRMASI ${dir>0?'▲ BUY':'▼ SELL'} · tunggu pemicu entry`;
+    else if(/TUNGGU PULLBACK/.test(r.label))t='ARAH SEARAH · tunggu pullback ke EQ';
+    else t=r.label||'–';
+    return`<div class="vd ${r.cls}">${nm}: ${esc(t)}<small>${esc(r.arrows)}</small></div>`};
+  const hd=s==='closed'?`⏸ MARKET TUTUP · data terakhir ${esc(lvLast(E))} · live otomatis begitu pasar buka (tidak ada tick, jadi bukan sinyal real-time)`:s==='stale'?`<span class="lvdot" style="background:#ef5350;animation:none"></span> FEED STALE (${age} dtk): sinyal ditahan`:`<span class="lvdot"></span> LIVE · ${esc(E.feed)}`;
+  return`<div class="ckh">${hd} · ${esc(E.sym)} ${fmt(E.px,E.sym)}</div>`+one('scalp')+one('swing');
+}
+function lvRender(E,rows){
+  const sym=E.sym,al=E.al,s=lvState(E);S.alCache=S.alCache||{};S.alCache[sym]={al,t:Date.now(),state:s,last:lvLast(E),live:s==='live'};
+  document.querySelectorAll('td[data-alc]').forEach(td=>{if(td.getAttribute('data-alc')===sym){const inner=bbAlignInner(sym);if(inner!==td._h){td._h=inner;td.innerHTML=inner}}});
+  const tfS=$('#scStyle')?$('#scStyle').value:'',xs=E.rows[tfS];
+  if(xs){const hp=bbHeadParts(xs),pp=bbPlanParts(xs,sym);
+    document.querySelectorAll('td[data-bbc]').forEach(td=>{if(td.getAttribute('data-bbc')===sym&&hp.inner!==td._h){td._h=hp.inner;td.className=hp.cls;td.title=hp.title;td.innerHTML=hp.inner}});
+    document.querySelectorAll('td[data-bbp]').forEach(td=>{if(td.getAttribute('data-bbp')===sym&&pp.inner!==td._h){td._h=pp.inner;td.className=pp.cls;td.innerHTML=pp.inner}})}
+  if(sym!==S.sym)return;
+  const el=$('#bbm'),tt=v=>v>0?'<span class="up">▲</span>':v<0?'<span class="dn">▼</span>':'–',sorted=rows.slice().sort((a,b)=>TFMS[a.tf]-TFMS[b.tf]);
+  let h=lvBanner(E)+`<ul class="why" style="margin-top:6px">${al.scalp.lines.concat(al.swing.lines.filter(l=>!/^Konfluensi memperbesar/.test(l))).map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`;
+  h+=`<table><thead><tr><th>TF</th><th>SMC</th><th>CRT</th><th>BB rim</th><th>Keputusan</th><th>Entry · SL · TP / pemicu</th></tr></thead><tbody>`;
+  Object.keys(E.miss).sort((a,b)=>TFMS[a]-TFMS[b]).forEach(k=>{h+=`<tr><td><b>${k}</b></td><td colspan="5" class="warn" style="text-align:left">${esc(E.miss[k])} · dicoba lagi otomatis</td></tr>`});
+  sorted.forEach(x=>{h+=`<tr><td><b>${x.tf}</b></td><td>${tt(x.smc)}</td><td>${tt(x.crt)}</td><td style="text-align:left">${x.st.side<0?'bawah':'atas'} · ${esc(bbKindTxt[x.st.kind]||x.st.kind)}</td><td class="${x.cls}" style="text-align:left;white-space:normal;min-width:170px">${esc(x.head)}</td>${bbPlanCell(x,sym)}</tr>`});
+  h+='</tbody></table>';
+  const lg=LVC.log.filter(l=>l.sym===sym).slice(0,8);
+  if(lg.length)h+='<div class="ckh" style="margin-top:8px">Log live (kejadian saat terjadi)</div><ul class="why">'+lg.map(l=>`<li class="${l.type==='ENTRY'?'up':l.type==='BATAL'?'dn':'warn'}">${lvHH(l.t)} · ${l.type} · ${esc(l.msg)}</li>`).join('')+'</ul>';
+  h+='<div class="hint">Berjalan otomatis: candle forming tiap TF mengikuti tick. Gate dihitung dari candle tertutup (tidak repaint), harga entry dari tick terakhir. Konfirmasi/entry dicatat sekali per setup dan ditandai di chart. Bukan saran keuangan.</div>';
+  if(h!==E.html&&el){E.html=h;el.innerHTML=h}
+  const tf=$('#tf').value,x=E.rows[tf],bc=$('#bbc');
+  if(x&&bc){S.bb=x.plan&&s==='live'?{entry:x.plan.entry,sl:x.plan.sl,tp:x.plan.tp,sig:x.dirBB}:null;const hc=`<div class="ckh">Timeframe aktif: ${esc(tf)} · ${s==='live'?'LIVE':s==='closed'?'market tutup':'feed stale'}</div>`+bbDetail(x);if(hc!==E.hc){E.hc=hc;bc.innerHTML=hc}}
+  lvDraw();
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){LVC.hid=Date.now()}else if(LVC.hid&&Date.now()-LVC.hid>120000&&Object.keys(LVS).length){Object.keys(LVS).forEach(lvDrop);lvEnsure()}});
 function bbDraw(c,start,end,X,Y,R){
   const t=c[c.length-1],key=c.length+'|'+t.t+'|'+t.c;if(bbDraw.k!==key){bbDraw.k=key;bbDraw.B=bbCalc(c,BBP.n,BBP.k)}
   const B=bbDraw.B,vs=Math.max(0,start);let go=false;
@@ -2352,6 +2569,15 @@ function bbDraw(c,start,end,X,Y,R){
       ctx.strokeStyle=col;ctx.fillStyle=col;ctx.setLineDash([5,3]);ctx.beginPath();ctx.moveTo(x0,Y(p));ctx.lineTo(R,Y(p));ctx.stroke();ctx.setLineDash([]);ctx.textAlign='left';ctx.fillText(n,x0+4,Y(p)-6);
     });
   }
+  if(LVC.marks.length){const per=TFMS[$('#tf').value]||6e4;
+    LVC.marks.filter(m=>m.sym===S.sym).slice(-40).forEach(m=>{
+      let idx=-1;for(let i=c.length-1;i>=Math.max(0,start-2);i--){if(c[i].t<=m.ts){idx=i;break}}
+      if(idx<start||idx>=end||m.ts>=c[idx].t+per*2)return;
+      const x=X(idx),y=Y(m.px),up=m.dir>0,col=m.kind==='ENTRY'?(up?'#26a69a':'#ef5350'):m.kind==='TF'?'#4fc3f7':'#f5b942',sz=m.kind==='ENTRY'?9:6;
+      ctx.fillStyle=col;ctx.beginPath();
+      if(up){ctx.moveTo(x,y+2);ctx.lineTo(x-sz,y+2+sz*1.6);ctx.lineTo(x+sz,y+2+sz*1.6)}else{ctx.moveTo(x,y-2);ctx.lineTo(x-sz,y-2-sz*1.6);ctx.lineTo(x+sz,y-2-sz*1.6)}
+      ctx.closePath();ctx.fill();ctx.textAlign='center';ctx.fillText((m.kind==='ENTRY'?'ENTRY ':m.kind==='TF'?'BB ':'KONF ')+(up?'▲ ':'▼ ')+m.tf,x,up?y+2+sz*1.6+9:y-2-sz*1.6-9);
+    })}
   ctx.restore();
 }
 /* ===== BB Backtest v3: menguji tiap jenis kondisi rim pakai aturan yang sama dengan sinyal ===== */
@@ -2405,7 +2631,8 @@ function bbBacktest(){
   h+='</tbody></table><div class="hint">Cara membaca: jika klaim "rim lawan harus menikung" benar, baris <b>walk valid</b> harus lebih tinggi dari <b>rim lawan mendongak/datar</b> dan dari baris <b>CHOP</b>. Hijau = batas bawah 95% di atas break-even (n≥20); merah = di bawah break-even. Sampel kecil = belum bukti. Ganti TF lalu jalankan lagi.</div>';
   out.innerHTML=h;
 }
-try{const m=$('#bbMtfBtn');if(m)m.onclick=bbMtf}catch(e){}
+try{const m=$('#bbMtfBtn');if(m)m.onclick=()=>{Object.keys(LVS).forEach(lvDrop);lvEnsure()}}catch(e){}
+try{const lc=$('#bbLive');if(lc)lc.addEventListener('change',()=>lvEnsure());const bw=$('#bbWatch');if(bw)bw.addEventListener('change',()=>lvEnsure())}catch(e){}
 try{const b=$('#bbBt');if(b)b.onclick=()=>{$('#bbOut').innerHTML='<div class="hint">Menghitung…</div>';setTimeout(bbBacktest,30)}}catch(e){}
 </script>
 </body>

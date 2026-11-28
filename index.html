@@ -17,14 +17,14 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="SMC Auto Analyzer">
 <meta property="og:title" content="SMC Auto Analyzer · Multi-Asset Alert · Adv CRT">
-<meta property="og:description" content="Multi-asset alerts with CRT, liquidity sweep, BOS/CHoCH, Order Block, FVG, risk governor and a recommendation for every timeframe.">
+<meta property="og:description" content="Bollinger × SMC × CRT confluence with live alerts, entry zone, SL and TP for Gold, Silver and Crypto. Android &amp; desktop.">
 <meta property="og:url" content="https://gyoutrain-lab.github.io/Trading_SMC_Scan_Multi_Asset_Alert_Adv_CRT/">
 <meta property="og:image" content="https://raw.githubusercontent.com/gyoutrain-lab/Trading_SMC_Scan_Multi_Asset_Alert_Adv_CRT/main/og-image.png">
 <meta property="og:image:secure_url" content="https://raw.githubusercontent.com/gyoutrain-lab/Trading_SMC_Scan_Multi_Asset_Alert_Adv_CRT/main/og-image.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="SMC Auto Analyzer: candlestick chart dengan order block, FVG, entry, stop loss dan take profit">
+<meta property="og:image:alt" content="SMC Auto Analyzer: Bollinger Band, konfluensi 6/6, alert entry, stop loss dan take profit">
 <meta property="og:locale" content="id_ID">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="SMC Auto Analyzer · Multi-Asset Alert · Adv CRT">
@@ -199,11 +199,12 @@ body.fsOn{overflow:hidden}
   header #px{order:20}
 }
 .lvdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#26a69a;margin-right:4px;animation:lvp 1s infinite}@keyframes lvp{50%{opacity:.25}}
+button.alb{min-height:34px;padding:6px 12px;border-radius:8px;font-weight:700;white-space:nowrap}button:disabled{opacity:.55;cursor:wait}
 </style>
 </head>
 <body>
 <header>
-  <h1>SMC <span>Auto Analyzer</span> <small style="color:var(--mut);font-weight:400;font-size:11px">build r8 · key-reset fix</small></h1><button id="hdrTog" class="mob" aria-label="Settings" aria-expanded="false">⚙ Settings</button>
+  <h1>SMC <span>Auto Analyzer</span> <small style="color:var(--mut);font-weight:400;font-size:11px">build r10 · konfluensi 1-klik</small></h1><button id="hdrTog" class="mob" aria-label="Settings" aria-expanded="false">⚙ Settings</button>
   <input id="key" type="password" placeholder="Optional: Twelve Data key (backup only; every symbol runs keyless)" title="Stored only in this browser"><button id="testKey">Test key</button><button id="netChk">Network check</button><select id="dsrc" class="adv" title="Where candles come from"><option value="auto">Source: Smart (Twelve Data for FX/stocks if key, Binance for gold/crypto)</option><option value="td">Source: Twelve Data first (uses credits)</option><option value="free">Source: free feeds only</option></select><input id="kfp" class="adv" type="text" placeholder="Optional: feed Worker URL (Kraken/Yahoo relay)" title="Your own Cloudflare Worker, see worker/feed-proxy.js" style="width:210px"><input id="tdp" type="text" placeholder="Optional: proxy URL (if Twelve Data is blocked)" title="Your own Cloudflare Worker URL; leave empty normally" style="width:190px">
   <input id="sym" type="text" value="XAU/USD" list="symlist" title="Twelve Data symbol">
   <datalist id="symlist"><option>XAU/USD<option>XAG/USD<option>EUR/USD<option>GBP/USD<option>USD/JPY<option>AUD/USD<option>SPY<option>QQQ<option>GLD<option>AAPL<option>NVDA<option>BTC/USD<option>ETH/USD<option>GBP/JPY<option>EUR/JPY<option>USD/CAD<option>IWM<option>MSFT<option>TSLA</datalist>
@@ -246,7 +247,7 @@ body.fsOn{overflow:hidden}
       <select id="scStyle"><option value="1s">Tick · 1s</option><option value="5s">Tick · 5s</option><option value="15s">Tick · 15s</option><option value="30s">Tick · 30s</option><option value="1m">Scalp · 1m</option><option value="5m">Scalp · 5m</option><option value="15m">Intraday · 15m</option><option value="1h" selected>Day · 1h</option><option value="4h">Swing · 4h</option><option value="1d">Position · 1D</option></select>
       <label class="chk"><input type="checkbox" id="scHtf" checked> HTF filter (2× credits)</label>
       <label class="chk">Credits/min <input id="cpm" type="number" value="8" min="1"></label>
-      <button class="primary" id="scan">Scan</button><button id="stop">Stop</button><span class="badge" id="prog">idle</span>
+      <button class="primary" id="scan">Scan</button><button id="stop">Stop</button><button id="alAll" title="Menghitung konfluensi antar-TF (≈6 kredit per simbol) untuk N baris teratas hasil scan, berurutan">⚡ Hitung konfluensi top</button><label class="chk"><input id="alN" type="number" value="3" min="1" max="8" style="width:52px"></label><span class="badge" id="prog">idle</span>
       <label class="chk"><input type="checkbox" id="asc"> Live auto-scan</label><span class="badge" id="cr">credits today ≈ 0/800</span>
     </div>
     <textarea id="wl" rows="2"></textarea>
@@ -258,7 +259,7 @@ body.fsOn{overflow:hidden}
   <div class="card"><h3>Trade Signal</h3><div id="sigCard"></div></div>
   <div class="card" data-tab="sig"><h3>Candle movement · TF profile</h3><div id="mvc"></div></div>
   <div class="card" data-tab="sig"><h3>CRT · Candle Range Theory (synced with SMC)</h3><div id="crtc"></div></div>
-  <div class="card" data-tab="sig"><h3>Bollinger × SMC × CRT · pembacaan terpadu per timeframe</h3><div id="bbc"></div><div class="row" style="margin-top:8px"><button id="bbBt">Backtest BB (TF aktif)</button><span style="color:var(--mut)">payout binary %</span><input id="bbPay" type="number" value="85" min="50" max="100" style="width:64px"></div><div id="bbOut" style="overflow-x:auto"></div><div class="row" style="margin-top:8px"><label class="chk"><input type="checkbox" id="bbLive" checked> LIVE otomatis</label><label class="chk">baris scan teratas ikut live: <input id="bbWatch" type="number" min="0" max="8" value="3" style="width:52px"> (≈6 kredit per simbol; tick gratis untuk XAU/XAG/XPT/BTC/ETH)</label><button id="bbMtfBtn">Muat ulang riwayat</button></div><div id="bbm" style="overflow-x:auto;margin-top:6px"></div></div>
+  <div class="card" data-tab="sig"><h3>Bollinger × SMC × CRT · pembacaan terpadu per timeframe</h3><div id="bbc"></div><div class="row" style="margin-top:8px"><button id="bbBt">Backtest BB (TF aktif)</button><span style="color:var(--mut)">payout binary %</span><input id="bbPay" type="number" value="85" min="50" max="100" style="width:64px"></div><div id="bbOut" style="overflow-x:auto"></div><div class="row" style="margin-top:8px"><label class="chk"><input type="checkbox" id="bbLive" checked> LIVE otomatis</label><label class="chk">baris scan teratas ikut live: <input id="bbWatch" type="number" min="0" max="8" value="3" style="width:52px"> (≈6 kredit per simbol; tick gratis untuk XAU/XAG/XPT/BTC/ETH)</label><button id="bbMtfBtn" class="primary">⚡ Hitung konfluensi simbol chart</button></div><div id="bbm" style="overflow-x:auto;margin-top:6px"></div></div>
   <div class="card"><h3>SMC Verification · anti-fake</h3><div id="chkCard"></div></div>
   <div class="card"><h3>Signal Journey · from first confluence to entry, SL and TP</h3>
     <div id="jrOut"></div>
@@ -359,7 +360,7 @@ function mkt(sym){
   return{open:!(n.d==='Sat'||(n.d==='Fri'&&n.h>=17)||(n.d==='Sun'&&n.h<17))};
 }
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const esc=s=>String(s).replace(/[<&>]/g,c=>({'<':'&lt;','&':'&amp;','>':'&gt;'}[c]));
+const esc=s=>String(s).replace(/[<&>"']/g,c=>({'<':'&lt;','&':'&amp;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}};
 
 /* ===== KEYLESS LIVE FEED (Binance Futures XAUUSDT/XAGUSDT, Bybit fallback; no API key, 24/7) ===== */
@@ -1331,12 +1332,18 @@ function renderRisk(){
 }
 $('#bal').addEventListener('input',renderRisk);$('#risk').addEventListener('input',renderRisk);$('#lev').addEventListener('input',renderRisk);
 function log(m){S.logs.unshift(`<div>${new Date().toLocaleTimeString()} · ${esc(m)}</div>`);S.logs=S.logs.slice(0,40);$('#log').innerHTML=S.logs.join('')}
+function pushNote(title,body,opt){
+  try{if(!('Notification' in window)||Notification.permission!=='granted')return;
+    const o=Object.assign({body},opt||{}),legacy=()=>{try{new Notification(title,o)}catch(e){}};
+    if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration){navigator.serviceWorker.getRegistration().then(r=>{if(r&&r.showNotification)r.showNotification(title,o);else legacy()}).catch(legacy);return}
+    legacy()}catch(e){}}
 function notify(m){
   if(!$('#alerts').checked||S.closed)return;
-  try{if('Notification' in window&&Notification.permission==='granted')new Notification('SMC Analyzer',{body:m});
-  const a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=880;g.gain.value=.05;o.start();o.stop(a.currentTime+.18)}catch(e){}
+  pushNote('SMC Analyzer',m);
+  try{const a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=880;g.gain.value=.05;o.start();o.stop(a.currentTime+.18)}catch(e){}
 }
 $('#alerts').addEventListener('change',e=>{if(e.target.checked&&'Notification' in window&&Notification.permission==='default')Notification.requestPermission()});
+try{if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 
 /* ===== MAIN LOAD ===== */
 function setSrc(t,c){const b=$('#src');b.textContent=t;b.className='badge '+(c||'')}
@@ -1679,6 +1686,7 @@ $('#prBtn').addEventListener('click',doPrint);
 const AD={on:false,busy:false,sent:{},wl:null,ctx:null,ft:null},PIP={'XAU/USD':.1,'XAG/USD':.01},SY=['XAU/USD','XAG/USD'];
 function svS(){const o={},n=Date.now();for(const k in AD.sent)if(n-AD.sent[k]<216e5)o[k]=AD.sent[k];AD.sent=o;store('adSent',JSON.stringify(o))}
 try{AD.sent=JSON.parse(store('adSent')||'{}');svS()}catch(e){AD.sent={}}
+window.AD=AD;window.alarm=alarm;
 const card=document.createElement('div');card.className='card';
 card.innerHTML=`<h3>Alert Desk · most active, trending markets first (no API key) · r7</h3><div id="adBody" class="hint">Press Start alerts. It ranks the most active liquid markets (gold, silver, crypto, TradFi perps), drops choppy ones, then applies the SMC gates.</div>
 <div class="kv" style="margin-top:8px"><div>Phone</div><div><input id="adPh" style="width:140px"></div><div>ntfy topic (push)</div><div><input id="adNt" style="width:140px" placeholder="your-secret-topic"></div></div>
@@ -1697,7 +1705,7 @@ function alarm(msg,lvl){
     for(let i=0;i<n;i++){const o=a.createOscillator(),g=a.createGain();o.type='square';o.frequency.value=i%2?1320:880;g.gain.value=.4;o.connect(g);g.connect(a.destination);o.start(a.currentTime+i*.3);o.stop(a.currentTime+i*.3+.22)}}catch(e){}
   try{navigator.vibrate&&navigator.vibrate(lvl==='ENTRY'?[500,150,500,150,900]:[300,100,300])}catch(e){}
   try{speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(msg))}catch(e){}
-  try{if('Notification' in window&&Notification.permission==='granted')new Notification('SMC '+lvl,{body:msg,requireInteraction:true})}catch(e){}
+  pushNote('SMC '+lvl,msg,{requireInteraction:true,tag:'smc-'+lvl,renotify:true,vibrate:[300,100,300]});
   const t=$('#adNt').value.trim();if(t)fetch('https://ntfy.sh/'+encodeURIComponent(t),{method:'POST',body:msg,headers:{Title:'SMC '+lvl,Priority:lvl==='ENTRY'?'5':'4',Tags:lvl==='ENTRY'?'rotating_light':lvl==='CANCEL'?'x':'eyes'}}).catch(()=>{});
   const w=$('#adWa'),s=$('#adSms');w.href='https://wa.me/'+wa()+'?text='+encodeURIComponent(msg);s.href='sms:+'+wa()+'?body='+encodeURIComponent(msg);w.style.display=s.style.display='';
   clearInterval(AD.ft);const t0=document.title;let k=0;AD.ft=setInterval(()=>{document.title=k++%2?t0:'🚨 '+lvl+' '+msg.slice(0,30);if(k>24){clearInterval(AD.ft);document.title=t0}},700);log('ALERT '+lvl+': '+msg)}
@@ -1773,7 +1781,7 @@ $('#adTt').addEventListener('click',e=>{const tf=e.target.dataset.tt;if(!tf)retu
 function tfAlert(tf,dir,kind,msg){
   tfBeep(tf,dir);
   try{speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(msg))}catch(e){}
-  try{if('Notification' in window&&Notification.permission==='granted')new Notification('SMC '+tf+' early '+kind,{body:msg,requireInteraction:true})}catch(e){}
+  pushNote('SMC '+tf+' early '+kind,msg,{requireInteraction:true,tag:'smc-'+tf+'-'+kind,renotify:true});
   const t=$('#adNt').value.trim();if(t)fetch('https://ntfy.sh/'+encodeURIComponent(t),{method:'POST',body:msg,headers:{Title:'SMC '+tf+' early '+kind,Priority:'4',Tags:'eyes'}}).catch(()=>{});
   const w=$('#adWa'),s=$('#adSms');w.href='https://wa.me/'+wa()+'?text='+encodeURIComponent(msg);s.href='sms:+'+wa()+'?body='+encodeURIComponent(msg);w.style.display=s.style.display='';
   log('EARLY '+tf+' '+kind+': '+msg)}
@@ -2370,23 +2378,38 @@ function bbAlignHTML(al){
 }
 function bbAlignInner(sym){
   S.alCache=S.alCache||{};const c=S.alCache[sym];
-  if(!c)return`<a data-al="${esc(sym)}" style="cursor:pointer;text-decoration:underline" title="Memuat 1d/4h/1h/15m/5m/1m (≈6 kredit) + tick 15s/30s bila tersedia">hitung konfluensi</a>`;
+  const busy=(S.alBusy||{})[sym],er=(S.alErr||{})[sym];
+  if(busy)return`<small>⏳ Menghitung konfluensi… ${esc(busy)}</small>`;
+  if(!c)return`<button type="button" class="primary alb" data-al="${esc(sym)}" title="Memuat 1d/4h/1h/15m/5m/1m (≈6 kredit) + tick 15s/30s bila tersedia">⚡ Hitung konfluensi</button>${er?`<br><small class="warn">${esc(er)}</small>`:''}`;
   const one=k=>{const x=c.al[k];return`<span class="${x.cls}"><b>${k==='scalp'?'Scalp':'Swing'}: ${esc(x.label||'–')}</b></span> <small>${esc(x.arrows)}</small>${x.plan?`<br><small>${esc(x.plan.txt)}</small>`:''}`};
-  const ft=c.state==='live'?'<span class="lvdot"></span> LIVE':c.state==='closed'?`⏸ market tutup · data terakhir ${esc(c.last||'')}`:c.state==='stale'?'FEED STALE · sinyal ditahan':`<a data-al="${esc(sym)}" style="cursor:pointer;text-decoration:underline">perbarui</a> · ${Math.max(0,Math.round((Date.now()-c.t)/60000))} mnt lalu`;
+  const ft=c.state==='live'?'<span class="lvdot"></span> LIVE':c.state==='closed'?`⏸ market tutup · data terakhir ${esc(c.last||'')}`:c.state==='stale'?'FEED STALE · sinyal ditahan':`<button type="button" class="alb" data-al="${esc(sym)}">↻ perbarui</button> · ${Math.max(0,Math.round((Date.now()-c.t)/60000))} mnt lalu`;
   return`${one('scalp')}<br>${one('swing')}<br><small>${ft}</small>`;
 }
 function bbAlignCell(r){const c=(S.alCache||{})[r.sym];return`<td data-alc="${esc(r.sym)}" ${c?`title="${esc(bbAlignText(c.al))}" `:''}style="text-align:left;white-space:normal;min-width:${c?260:150}px">${bbAlignInner(r.sym)}</td>`}
 function bbAlignText(al){return['scalp','swing'].map(k=>al[k].name+': '+al[k].label+'\n'+al[k].lines.join('\n')).join('\n\n')}
 async function bbAlignRun(sym){
-  const p=$('#prog');try{
-    const useT=BN.ok(sym),R=await bbRows(sym,useT,t=>{if(p)p.textContent=`Konfluensi ${sym}: memuat ${t}…`});
-    if(R.err){if(p)p.textContent=R.err;return}
+  const p=$('#prog');S.alBusy=S.alBusy||{};S.alErr=S.alErr||{};
+  if(S.alBusy[sym])return;
+  const redraw=()=>{try{if(typeof renderScan==='function')renderScan()}catch(e){}};
+  if(!KEY()){S.alErr[sym]='Masukkan API key Twelve Data dulu.';if(p)p.textContent='enter API key';redraw();return}
+  S.alBusy[sym]='memuat…';delete S.alErr[sym];redraw();
+  try{
+    const useT=BN.ok(sym),R=await bbRows(sym,useT,t=>{S.alBusy[sym]='memuat '+t+'…';if(p)p.textContent=`Konfluensi ${sym}: memuat ${t}…`;const td=document.querySelector('td[data-alc="'+(window.CSS&&CSS.escape?CSS.escape(sym):sym)+'"]');if(td)td.innerHTML=bbAlignInner(sym)});
+    if(R.err){S.alErr[sym]=R.err;if(p)p.textContent=R.err;return}
     const bal=+($('#bal')?$('#bal').value:0)||0;S.alCache=S.alCache||{};S.alCache[sym]={al:bbAlign(R.rows,bal),t:Date.now(),miss:R.miss};
-    if(p)p.textContent=`Konfluensi ${sym} selesai`;if(typeof renderScan==='function')renderScan();
-  }catch(e){if(p)p.textContent='Konfluensi gagal: '+e.message}
+    if(p)p.textContent=`Konfluensi ${sym} selesai`;
+  }catch(e){S.alErr[sym]='Gagal: '+e.message;if(p)p.textContent='Konfluensi gagal: '+e.message}
+  finally{delete S.alBusy[sym];redraw()}
 }
 (function(){const _rs=renderScan;renderScan=function(){_rs();try{lvEnsure()}catch(e){}}})();
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('[data-al]');if(a){e.stopPropagation();bbAlignRun(a.getAttribute('data-al'))}},true);
+try{$('#alAll').onclick=async()=>{
+  const p=$('#prog');if(!KEY()){if(p)p.textContent='enter API key';return}
+  const n=clamp(+($('#alN')?$('#alN').value:3)||3,1,8),rank=r=>{try{return rankParts(r.sg).total}catch(e){return 0}};
+  const list=[...(S.scan||[])].filter(r=>!r.err).sort((a,b)=>rank(b)-rank(a)).slice(0,n).map(r=>r.sym);
+  if(!list.length){if(p)p.textContent='Jalankan Scan dulu';return}
+  const b=$('#alAll');b.disabled=true;try{for(let k=0;k<list.length;k++){if(p)p.textContent=`Konfluensi ${k+1}/${list.length} · ${list[k]}`;await bbAlignRun(list[k])}if(p)p.textContent=`Konfluensi selesai · ${list.length} simbol`}finally{b.disabled=false}
+}}catch(e){}
 async function bbMtf(){
   const el=$('#bbm');if(!el)return;
   if(!KEY()){el.textContent='Masukkan API key Twelve Data dulu.';return}
